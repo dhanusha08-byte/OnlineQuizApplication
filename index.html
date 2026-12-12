@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Online Quiz Application</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- Homepage -->
+        <section id="home">
+
+            <h1>Online Quiz Application</h1>
+
+            <p>Welcome! Test your knowledge and have fun.</p>
+
+            <input
+                type="text"
+                id="username"
+                placeholder="Enter your name"
+            >
+
+            <h2>Select Your Quiz Category</h2>
+
+            <div class="categories">
+
+                <button onclick="startQuiz('Java Programming')">
+                    Java Programming
+                </button>
+
+                <button onclick="startQuiz('HTML & CSS')">
+                    HTML & CSS
+                </button>
+
+                <button onclick="startQuiz('Computer Basics')">
+                    Computer Basics
+                </button>
+
+                <button onclick="startQuiz('General Knowledge')">
+                    General Knowledge
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- Quiz Section -->
+        <section id="quiz" style="display: none;">
+
+            <h2 id="categoryTitle"></h2>
+
+            <div id="questionContainer"></div>
+
+            <button
+                id="nextButton"
+                onclick="nextQuestion()"
+            >
+                Next
+            </button>
+
+        </section>
+
+
+        <!-- Result Section -->
+        <section id="result" style="display: none;">
+
+            <h2>Quiz Completed!</h2>
+
+            <p id="score"></p>
+
+            <div id="reviewContainer"></div>
+
+            <button onclick="location.reload()">
+                Back to Home
+            </button>
+
+        </section>
+
+    </div>
+
+
+    <!-- JavaScript File -->
+    <script src="script.js"></script>
+
+</body>
+
+</html>
