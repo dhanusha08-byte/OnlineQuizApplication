@@ -1,4 +1,6 @@
 
+const API_URL = "https://onlinequizapplication-ys4e.onrender.com";
+
 const quizData = {
     "Java Programming": [],
     "HTML & CSS": [
@@ -67,7 +69,7 @@ async function startQuiz(category) {
 
     if (category === "Java Programming") {
         try {
-            const response = await fetch("/api/questions");
+            const response = await fetch(`${API_URL}/api/questions`);
 
             if (!response.ok) {
                 throw new Error("Could not load Java questions.");
@@ -76,7 +78,7 @@ async function startQuiz(category) {
             const data = await response.json();
             activeQuestions = data.questions;
         } catch (error) {
-            alert("Could not connect to the Java server. Please check that it is running.");
+            alert("Could not connect to the Java server. Please try again.");
             return;
         }
     } else {
@@ -170,7 +172,7 @@ async function submitToJavaServer() {
     const answerIndexes = userAnswers.map(answer => answer.index);
 
     try {
-        const response = await fetch("/api/submit", {
+        const response = await fetch(`${API_URL}/api/submit`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/x-www-form-urlencoded"
