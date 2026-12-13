@@ -1,10 +1,8 @@
-
 import com.sun.net.httpserver.HttpServer;
 import com.sun.net.httpserver.HttpExchange;
 import java.io.*;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.*;
 
 public class QuizServer {
 
@@ -34,16 +32,35 @@ public class QuizServer {
         {"this", "super", "extends", "implements"}
     };
 
-    static int[] answers = {0, 1, 0, 1, 2, 1, 1, 2, 2, 2};
+    static int[] answers = {
+        0, 1, 0, 1, 2, 1, 1, 2, 2, 2
+    };
+
+    // GitHub Pages website address
+    static final String ALLOWED_ORIGIN =
+        "https://dhanusha08-byte.github.io";
 
     public static void main(String[] args) throws IOException {
 
+        // Use Render's assigned port, or 8080 locally
+        int port = Integer.parseInt(
+            System.getenv().getOrDefault("PORT", "8080")
+        );
+
         HttpServer server = HttpServer.create(
-            new InetSocketAddress(8080), 0
+            new InetSocketAddress("0.0.0.0", port), 0
         );
 
         // Send questions to frontend
         server.createContext("/api/questions", exchange -> {
+
+            addCorsHeaders(exchange);
+
+            if (exchange.getRequestMethod().equals("OPTIONS")) {
+                exchange.sendResponseHeaders(204, -1);
+                exchange.close();
+                return;
+            }
 
             if (!exchange.getRequestMethod().equals("GET")) {
                 send(exchange, 405,
@@ -57,7 +74,9 @@ public class QuizServer {
 
             for (int i = 0; i < questions.length; i++) {
 
-                if (i > 0) json.append(",");
+                if (i > 0) {
+                    json.append(",");
+                }
 
                 json.append("{\"question\":\"")
                     .append(jsonEscape(questions[i]))
@@ -65,7 +84,9 @@ public class QuizServer {
 
                 for (int j = 0; j < options[i].length; j++) {
 
-                    if (j > 0) json.append(",");
+                    if (j > 0) {
+                        json.append(",");
+                    }
 
                     json.append("\"")
                         .append(jsonEscape(options[i][j]))
@@ -83,6 +104,14 @@ public class QuizServer {
 
         // Receive answers and calculate score
         server.createContext("/api/submit", exchange -> {
+
+            addCorsHeaders(exchange);
+
+            if (exchange.getRequestMethod().equals("OPTIONS")) {
+                exchange.sendResponseHeaders(204, -1);
+                exchange.close();
+                return;
+            }
 
             if (!exchange.getRequestMethod().equals("POST")) {
                 send(exchange, 405,
@@ -170,60 +199,36 @@ public class QuizServer {
             send(exchange, 200, result, "application/json");
         });
 
-        // Serve HTML, CSS and JavaScript files
+        // Simple health check for the hosted service
         server.createContext("/", exchange -> {
-
-            String path = exchange.getRequestURI().getPath();
-
-            if (path.equals("/")) {
-                path = "/index.html";
-            }
-
-            Path root = Paths.get("public").toRealPath();
-
-            Path file = root.resolve(
-                path.substring(1)
-            ).normalize();
-
-            if (!file.startsWith(root) ||
-                !Files.isRegularFile(file)) {
-
-                send(exchange, 404,
-                    "File not found", "text/plain");
-                return;
-            }
-
-            String type = "text/plain";
-
-            if (path.endsWith(".html")) {
-                type = "text/html";
-            }
-
-            if (path.endsWith(".css")) {
-                type = "text/css";
-            }
-
-            if (path.endsWith(".js")) {
-                type = "application/javascript";
-            }
-
-            byte[] data = Files.readAllBytes(file);
-
-            exchange.getResponseHeaders().set(
-                "Content-Type",
-                type + "; charset=UTF-8"
-            );
-
-            exchange.sendResponseHeaders(200, data.length);
-
-            exchange.getResponseBody().write(data);
-            exchange.close();
+            send(exchange, 200,
+                "Java Quiz API is running!",
+                "text/plain");
         });
 
         server.start();
 
         System.out.println("Quiz Server Started!");
-        System.out.println("Open http://localhost:8080");
+        System.out.println("Listening on port: " + port);
+    }
+
+    // Allow the GitHub Pages frontend to access this API
+    static void addCorsHeaders(HttpExchange exchange) {
+
+        exchange.getResponseHeaders().set(
+            "Access-Control-Allow-Origin",
+            ALLOWED_ORIGIN
+        );
+
+        exchange.getResponseHeaders().set(
+            "Access-Control-Allow-Methods",
+            "GET, POST, OPTIONS"
+        );
+
+        exchange.getResponseHeaders().set(
+            "Access-Control-Allow-Headers",
+            "Content-Type"
+        );
     }
 
     // Escape special characters for valid JSON
@@ -259,7 +264,9 @@ public class QuizServer {
 
                 default:
                     if (c < 0x20) {
-                        result.append(String.format("\\u%04x", (int)c));
+                        result.append(
+                            String.format("\\u%04x", (int) c)
+                        );
                     } else {
                         result.append(c);
                     }
